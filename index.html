@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4f4f5'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='500' text-anchor='middle' fill='%2309090b'%3ED%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMG | Design with Purpose</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    :root { --accent: #f97316; }
+
+    .text-balance { text-wrap: balance; }
+
+    /* Minimalist Custom Slider */
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; background: transparent; }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 14px; width: 14px; background: #ffffff;
+      border: 1px solid #27272a; border-radius: 50%; cursor: pointer; margin-top: -6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: transform 0.1s ease, background 0.2s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+    input[type=range]::-webkit-slider-thumb:active { transform: scale(0.95); }
+    input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 2px; cursor: pointer; background: #27272a; border-radius: 1px; }
+    input[type=range]::-moz-range-thumb {
+      height: 14px; width: 14px; background: #ffffff; border: 1px solid #27272a; border-radius: 50%;
+      cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+    input[type=range]::-moz-range-track { width: 100%; height: 2px; cursor: pointer; background: #27272a; border-radius: 1px; }
+    input[type=range]:focus { outline: none; }
+
+    /* Glass Panel */
+    .tech-glass {
+      background: rgba(9, 9, 11, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Subtle Grid Overlay */
+    .grid-overlay {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes flow {
+      0% { stroke-dashoffset: 20; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .animate-flow { animation: flow 1s linear infinite; }
+
+    /* Refined Pre-footer background */
+    .bg-mesh {
+      background-image: radial-gradient(at 40% 20%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
+                        radial-gradient(at 80% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
+                        radial-gradient(at 0% 50%, rgba(249, 115, 22, 0.05) 0px, transparent 50%);
+    }
+  </style>
+</head>
+
+<body class="bg-[#050505] text-zinc-100 antialiased overflow-x-hidden selection:bg-orange-500/20 selection:text-white font-light">
+<div id="root">
+<div class="min-h-screen">
+
+  <!-- ================= HERO ================= -->
+  <section id="top" class="relative w-full h-screen flex flex-col justify-between p-6 md:p-12 overflow-hidden border-b border-white/5">
+    <div class="absolute inset-0 pointer-events-none grid-overlay z-0"></div>
+
+    <!-- WebGL Canvas Background -->
+    <div id="three-mount" class="absolute inset-0 z-[1]"></div>
+
+    <!-- Subtle Glow -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/5 blur-[120px] rounded-full z-0 pointer-events-none"></div>
+
+    <header class="relative z-20 flex justify-between items-start animate-fade-in opacity-0" style="animation-delay: 0.1s">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-3 cursor-pointer" data-scroll="top">
+          <div class="w-7 h-7 flex flex-col items-center justify-center rounded bg-zinc-100 text-zinc-950 font-mono text-xs font-medium shadow-sm">
+            D
+          </div>
+          <span class="text-lg tracking-tight text-zinc-100 font-medium">DMG</span>
+        </div>
+      </div>
+
+      <nav class="pointer-events-auto hidden md:flex items-center gap-8">
+        <a href="#capabilities" class="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">Capabilities</a>
+        <a href="#architecture" class="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">Services</a>
+        <a href="#waitlist" class="text-sm text-zinc-400 hover:text-zinc-100 transition-colors">Contact</a>
+        <button data-scroll="waitlist" class="text-sm px-4 py-1.5 bg-white text-black font-medium hover:bg-zinc-200 transition-colors rounded-full shadow-sm">
+          Book Demo
+        </button>
+      </nav>
+    </header>
+
+    <div class="relative z-20 w-full max-w-4xl mt-auto md:mt-0 md:top-[-8%] animate-fade-in opacity-0" style="animation-delay: 0.2s">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-2 h-2 rounded-full bg-orange-500"></div>
+        <span class="font-mono text-xs text-zinc-400 uppercase tracking-widest">DMG Operational Intelligence</span>
+      </div>
+
+      <h1 class="text-5xl md:text-7xl lg:text-8xl text-white leading-none tracking-tighter font-medium text-balance">
+        Design<br />
+        <span class="text-zinc-600">&ThickSpace;with Purpose</span>
+      </h1>
+
+      <p class="mt-8 max-w-md text-base md:text-lg text-zinc-400 font-light leading-relaxed">
+        Purposeful Design & Content, optimised for Search Engines & AI Search. DMG is here for UX Design, Content & Search. 
+      </p>
+
+      <div class="mt-10 flex items-center gap-6 pointer-events-auto">
+        <button data-scroll="capabilities" class="group flex items-center gap-2 bg-white text-black px-5 py-2.5 rounded-md hover:bg-zinc-200 transition-colors duration-200 font-medium text-sm shadow-sm">
+          Initialise System
+          <iconify-icon icon="solar:arrow-right-linear" style="stroke-width: 1.5" class="text-base group-hover:translate-x-0.5 transition-transform"></iconify-icon>
+        </button>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+          <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="font-mono text-xs text-zinc-300 tracking-wide">System Online</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calibration panel -->
+    <div class="pointer-events-auto absolute bottom-8 right-6 md:right-12 hidden lg:flex items-center animate-fade-in opacity-0" style="animation-delay: 0.4s">
+      <div class="w-48 tech-glass rounded-xl p-4 relative z-10 flex flex-col gap-3 mr-[-8px]">
+        <div class="flex items-center gap-2 mb-1">
+          <iconify-icon icon="solar:server-square-linear" style="stroke-width: 1.5" class="text-zinc-500 text-sm"></iconify-icon>
+          <span class="text-xs font-mono text-zinc-300">WSS_Link.01</span>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-mono text-zinc-500">
+            <span>Packets</span><span class="text-zinc-300">14.2k/s</span>
+          </div>
+          <div class="flex justify-between text-xs font-mono text-zinc-500">
+            <span>Latency</span><span class="text-zinc-300">8ms</span>
+          </div>
+        </div>
+        <div class="absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border border-zinc-600 rounded-full z-20"></div>
+      </div>
+
+      <svg class="w-10 h-2 overflow-visible relative z-0">
+        <path d="M0,4 C20,4 20,4 40,4" stroke="#52525b" stroke-width="1" fill="none" stroke-dasharray="2 2" class="animate-flow"></path>
+      </svg>
+
+      <div class="w-[280px] tech-glass rounded-xl ml-[-8px] relative z-10 border-white/10">
+        <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-zinc-900 border border-zinc-600 rounded-full z-20"></div>
+
+        <div class="border-b border-white/5 px-5 py-3 flex justify-between items-center bg-white/[0.02] rounded-t-xl">
+          <span class="font-mono text-xs text-zinc-200">System Calibration</span>
+          <iconify-icon icon="solar:settings-linear" style="stroke-width: 1.5" class="text-zinc-500"></iconify-icon>
+        </div>
+
+        <div class="p-5 space-y-6">
+          <div class="space-y-3">
+            <div class="flex justify-between text-xs font-mono text-zinc-500">
+              <span>Flux Dynamics</span>
+              <span id="distortion-val" class="text-zinc-300">0.6</span>
+            </div>
+            <input id="distortion" type="range" min="0" max="2.0" step="0.1" value="0.6" />
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex justify-between text-xs font-mono text-zinc-500">
+              <span>Processing Threads</span>
+              <span id="detail-val" class="text-zinc-300">0.9</span>
+            </div>
+            <input id="detail" type="range" min="0.1" max="2.0" step="0.1" value="0.9" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-6 pt-3 border-t border-white/5">
+            <div class="space-y-3">
+              <div class="flex justify-between text-xs font-mono text-zinc-500">
+                <span>Clock Rate</span>
+              </div>
+              <input id="speed" type="range" min="0" max="0.5" step="0.01" value="0.1" />
+            </div>
+            <div class="space-y-3">
+              <div class="flex justify-between text-xs font-mono text-zinc-500">
+                <span>Density</span>
+              </div>
+              <input id="opacity" type="range" min="0.1" max="1.0" step="0.05" value="0.8" />
+            </div>
+          </div>
+
+          <div class="pt-4 flex items-center justify-between">
+            <span class="font-mono text-xs text-zinc-500">Energy Profile</span>
+            <div class="flex gap-2">
+              <button data-color="#f97316" class="w-3.5 h-3.5 rounded-full bg-[#f97316] ring-1 ring-offset-2 ring-offset-[#09090b] ring-[#f97316]/50 hover:ring-white/50 transition-all"></button>
+              <button data-color="#3b82f6" class="w-3.5 h-3.5 rounded-full bg-[#3b82f6] border border-transparent hover:ring-1 hover:ring-offset-2 hover:ring-offset-[#09090b] hover:ring-white/50 transition-all"></button>
+              <button data-color="#10b981" class="w-3.5 h-3.5 rounded-full bg-[#10b981] border border-transparent hover:ring-1 hover:ring-offset-2 hover:ring-offset-[#09090b] hover:ring-white/50 transition-all"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 left-6 md:left-12 flex flex-col gap-1 opacity-50 pointer-events-none">
+      <span class="font-mono text-xs text-zinc-500">Protocol v4.0.1</span>
+      <span class="font-mono text-xs text-zinc-500">Encrypted Tunnel</span>
+    </div>
+  </section>
+
+  <!-- ================= WHAT WE AUTOMATE ================= -->
+  <section id="capabilities" class="py-24 px-6 md:px-12 max-w-7xl mx-auto relative z-20">
+    <div class="mb-16">
+      <h2 class="text-2xl md:text-3xl tracking-tight font-medium text-white mb-4">DMG Capabilities</h2>
+      <p class="text-zinc-400 text-sm md:text-base max-w-xl font-light">End-to-end integration mapping across hardware interfaces and digital infrastructure.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-8 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors duration-300 group">
+        <div class="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center mb-8 text-zinc-300 group-hover:text-white transition-colors">
+          <iconify-icon icon="solar:routing-2-linear" style="stroke-width: 1.5" class="text-xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-medium text-white tracking-tight mb-2">Design</h3>
+        <p class="text-sm text-zinc-400 font-light leading-relaxed">Autonomous routing, predictive inventory load balancing, and autonomous dispatch synchronization.</p>
+      </div>
+
+      <div class="p-8 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors duration-300 group">
+        <div class="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center mb-8 text-zinc-300 group-hover:text-white transition-colors">
+          <iconify-icon icon="solar:database-linear" style="stroke-width: 1.5" class="text-xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-medium text-white tracking-tight mb-2">Content</h3>
+        <p class="text-sm text-zinc-400 font-light leading-relaxed">Self-healing data extraction, schema normalization, and dynamic multi-node stream processing.</p>
+      </div>
+
+      <div class="p-8 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors duration-300 group">
+        <div class="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center mb-8 text-zinc-300 group-hover:text-white transition-colors">
+          <iconify-icon icon="solar:cpu-linear" style="stroke-width: 1.5" class="text-xl"></iconify-icon>
+        </div>
+        <h3 class="text-lg font-medium text-white tracking-tight mb-2">Search</h3>
+        <p class="text-sm text-zinc-400 font-light leading-relaxed">Direct PLC integrations, robotic arm pathing optimization, and real-time sensory array ingestion.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CASE STUDY ================= -->
+  <section id="architecture" class="py-24 border-y border-white/5 bg-zinc-950/30 relative z-20">
+    <div class="px-6 md:px-12 max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+
+      <div class="w-full lg:w-1/2 relative">
+        <div class="relative w-full aspect-square md:aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 group bg-zinc-900">
+          <img
+            src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80"
+            alt="Factory automation"
+            class="w-full h-full object-cover mix-blend-luminosity opacity-50 group-hover:opacity-80 transition-opacity duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent opacity-90"></div>
+
+          <div class="absolute bottom-6 left-6 right-6 flex items-center justify-between">
+            <div class="bg-black/60 backdrop-blur-md border border-white/10 px-4 py-2.5 rounded-lg flex flex-col gap-1">
+              <span class="text-xs font-mono text-zinc-500">Routing Latency</span>
+              <span class="text-sm font-medium text-white">4.2ms</span>
+            </div>
+            <div class="bg-black/60 backdrop-blur-md border border-white/10 px-4 py-2.5 rounded-lg flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+              <span class="text-xs font-mono text-zinc-300">Live Sync</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full lg:w-1/2 space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
+          <iconify-icon icon="solar:chart-2-linear" style="stroke-width: 1.5" class="text-zinc-400 text-sm"></iconify-icon>
+          <span class="font-mono text-xs text-zinc-300">Case Study</span>
+        </div>
+
+        <h2 class="text-3xl md:text-4xl tracking-tight font-medium text-white leading-tight">
+          How DMG achieved a conversion uplift of 88% with a refresh.
+        </h2>
+
+        <p class="text-sm md:text-base text-zinc-400 font-light leading-relaxed">
+          By implementing the DMG operational engine, GLI entirely bypassed their legacy ERP bottleneck. The system natively integrates with existing robotic arrays to process and allocate thousands of units per minute with zero human intervention.
+        </p>
+
+        <div class="grid grid-cols-2 gap-8 pt-8 border-t border-white/5">
+          <div>
+            <div class="text-3xl tracking-tighter font-medium text-white mb-2">10x</div>
+            <div class="text-xs font-mono text-zinc-500">Throughput Increase</div>
+          </div>
+          <div>
+            <div class="text-3xl tracking-tighter font-medium text-white mb-2">&lt;1s</div>
+            <div class="text-xs font-mono text-zinc-500">Decision Latency</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= INTEGRATIONS ================= -->
+  <section id="integrations" class="py-32 px-6 md:px-12 max-w-7xl mx-auto relative z-20 border-b border-white/5">
+    <div class="text-center mb-16 max-w-2xl mx-auto flex flex-col items-center">
+      <h2 class="text-3xl md:text-4xl tracking-tight font-medium text-white mb-4">DMG Services</h2>
+      <p class="text-sm md:text-base text-zinc-400 font-light text-balance leading-relaxed">
+        Connect to 370+ services, trigger workflows from any event. No migration, no lock-in.
+      </p>
+    </div>
+
+    <div id="integrations-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto"></div>
+  </section>
+
+  <!-- ================= WORKFLOW CTA ================= -->
+  <section id="engine" class="relative w-full overflow-hidden bg-[#050505] min-h-[600px] flex items-center border-b border-white/5">
+
+    <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      <div class="absolute inset-0 grid-overlay opacity-30"></div>
+
+      <div class="absolute -top-10 -right-20 w-[120%] h-[120%] flex flex-col gap-16 transform -rotate-[6deg] select-none opacity-[0.03] blur-[1px]">
+        <div class="text-[120px] font-medium tracking-tighter text-white whitespace-nowrap leading-none">Add Nodes Add Nodes Add Nodes</div>
+        <div class="text-[80px] font-medium tracking-tighter text-white whitespace-nowrap leading-none ml-32">Drag nodes from here to the canvas</div>
+        <div class="text-[100px] font-medium tracking-tighter text-white whitespace-nowrap leading-none ml-64">Search nodes... Search nodes...</div>
+      </div>
+
+      <div class="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/90 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 py-24 flex flex-col lg:flex-row items-center justify-between gap-16">
+
+      <div class="w-full lg:w-1/2 flex flex-col items-start">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 mb-6">
+          <span class="text-xs font-mono text-zinc-300">New Engine</span>
+        </div>
+
+        <h2 class="text-4xl md:text-5xl lg:text-6xl tracking-tight font-medium text-white mb-6 leading-[1.1] text-balance">
+          The easiest way to build for the AI era.
+        </h2>
+
+        <p class="text-sm md:text-base text-zinc-400 font-light leading-relaxed mb-8 max-w-md">
+          AI-powered workflow execution. From conditional logic to complex orchestration — build, test, and deploy with complete flexibility.
+        </p>
+
+        <button data-scroll="waitlist" class="group flex items-center gap-2 bg-white text-black px-6 py-3 rounded-md transition-all duration-200 font-medium text-sm shadow-sm hover:bg-zinc-200">
+          Get Started
+          <iconify-icon icon="solar:arrow-right-linear" style="stroke-width: 1.5" class="text-base group-hover:translate-x-0.5 transition-transform"></iconify-icon>
+        </button>
+      </div>
+
+      <div class="w-full lg:w-5/12 flex justify-start lg:justify-end">
+        <div class="bg-black/40 backdrop-blur-xl p-8 rounded-2xl w-full max-w-md border border-white/10 relative overflow-hidden group">
+          <div class="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+          <h3 class="text-xl tracking-tight font-medium text-white mb-6 leading-tight">
+            Visual workflow engine with 370+ installable nodes
+          </h3>
+
+          <div class="bg-white/[0.02] border border-white/5 rounded-xl p-6 relative">
+            <span class="text-xs font-mono text-zinc-500 block mb-2">Integrations Available</span>
+            <div class="text-5xl tracking-tighter font-medium text-white mb-3">800+</div>
+            <p class="text-xs text-zinc-400 font-light leading-relaxed">
+              Over 200 installed with a default command. Connect to any service, API, or database across your entire stack.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PRE-FOOTER ================= -->
+  <section id="waitlist" class="relative py-24 md:py-32 px-6 md:px-12 overflow-hidden bg-mesh z-20 flex flex-col items-center justify-center text-center border-b border-white/5">
+    <div class="absolute inset-0 grid-overlay opacity-20 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-black/50 backdrop-blur-md mb-6">
+        <iconify-icon icon="solar:star-fall-linear" style="stroke-width: 1.5" class="text-zinc-300 text-sm"></iconify-icon>
+        <span class="font-mono text-xs text-zinc-300">Early Access</span>
+      </div>
+
+      <h2 class="text-3xl md:text-5xl tracking-tight font-medium text-white mb-5 text-balance">
+        Ready for your Design, Content and AI journey with DMG?
+      </h2>
+
+      <p class="text-sm md:text-base text-zinc-400 font-light max-w-xl mb-10 text-balance leading-relaxed">
+        Join DMG today. Get exclusive access  and start creating Design, Content & AI at scale.
+      </p>
+
+      <!-- Form is intentionally not wired up yet -->
+      <!-- <div class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md relative z-20">
+        <input
+          type="email"
+          placeholder="Enter your work email"
+          class="w-full bg-black/50 border border-white/10 rounded-md px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors shadow-sm"
+        />
+        <button class="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-black px-6 py-3 rounded-md transition-colors duration-200 font-medium text-sm whitespace-nowrap hover:bg-zinc-200 shadow-sm">
+          Sign Up
+          <iconify-icon icon="solar:arrow-right-linear" style="stroke-width: 1.5" class="text-base"></iconify-icon>
+        </button>
+      </div> -->
+      <form id="contact-form" class="w-full max-w-md relative z-20 tech-glass rounded-2xl p-6 space-y-4 text-left">
+  <input name="name" required maxlength="80" autocomplete="name" placeholder="Name" aria-label="Name" class="block placeholder:text-zinc-500 w-full bg-black/50 border border-white/10 rounded-md px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+  <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="Email" aria-label="Email" class="block placeholder:text-zinc-500 w-full bg-black/50 border border-white/10 rounded-md px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+  <textarea name="message" required maxlength="3000" rows="5" placeholder="Message" aria-label="Message" class="block placeholder:text-zinc-500 w-full bg-black/50 border border-white/10 rounded-md px-4 py-3 text-white focus:outline-none focus:border-orange-500"></textarea>
+  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+  <button type="submit" class="w-full bg-white text-black px-6 py-3 rounded-md font-medium text-sm hover:bg-zinc-200 disabled:opacity-50">Send message</button>
+  <p id="contact-status" role="status" class="text-sm text-center text-zinc-300"></p>
+</form>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-[#050505] pt-16 pb-8 px-6 md:px-12 relative z-20">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8 mb-16">
+
+      <div class="lg:col-span-2 flex flex-col items-start">
+        <a href="#top" class="flex items-center gap-3 mb-4">
+          <div class="w-6 h-6 flex flex-col items-center justify-center rounded bg-zinc-100 text-zinc-950 font-mono text-[10px] font-medium shadow-sm">
+            D
+          </div>
+          <span class="text-base tracking-tight text-white font-medium">DMG</span>
+        </a>
+        <p class="text-sm text-zinc-500 font-light leading-relaxed max-w-xs">
+          Automate everything. From backend workflows to full operational systems, we eliminate manual friction.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-mono text-zinc-300 mb-4">Product</h4>
+        <ul class="space-y-3">
+          <li><a href="#capabilities" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Features</a></li>
+          <li><a href="#integrations" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Integrations</a></li>
+          <li><a href="#waitlist" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Pricing</a></li>
+          <li><a href="#engine" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Changelog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-mono text-zinc-300 mb-4">Resources</h4>
+        <ul class="space-y-3">
+          <li><a href="#engine" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Documentation</a></li>
+          <li><a href="#engine" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">API Reference</a></li>
+          <li><a href="#integrations" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Community</a></li>
+          <li><a href="#architecture" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Blog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-mono text-zinc-300 mb-4">Company</h4>
+        <ul class="space-y-3">
+          <li><a href="#top" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">About</a></li>
+          <li><a href="#waitlist" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Careers</a></li>
+          <li><a href="#waitlist" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Contact</a></li>
+          <li><a href="#top" class="text-sm font-light text-zinc-500 hover:text-white transition-colors">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <span class="text-xs font-light text-zinc-600">© 2027 DMG. All rights reserved.</span>
+      <div class="flex items-center gap-2">
+        <div class="w-1.5 h-1.5 rounded-full bg-zinc-400"></div>
+        <span class="text-xs font-mono text-zinc-500">All Systems Operational</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Smooth in-page navigation ---------- */
+  function scrollToSection(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', '#' + id);
+    } else if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-scroll]');
+    if (btn) { scrollToSection(btn.getAttribute('data-scroll')); return; }
+    var link = e.target.closest('a[href^="#"]');
+    if (link && link.getAttribute('href').length > 1) {
+      e.preventDefault();
+      scrollToSection(link.getAttribute('href').slice(1));
+    }
+  });
+document.getElementById('contact-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const button = form.querySelector('button');
+  const status = document.getElementById('contact-status');
+  button.disabled = true;
+  status.textContent = 'Sending…';
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!res.ok) throw new Error();
+    form.reset();
+    status.textContent = 'Message sent. We’ll be in touch soon.';
+  } catch {
+    status.textContent = 'Your message wasn’t sent. Please try again.';
+  }
+  button.disabled = false;
+});
+  /* ---------- Integrations grid ---------- */
+  var integrations = [
+    { name: 'UX Strategy',   icon: 'solar:gallery-minimalistic-linear' },
+    { name: 'UX Research',    icon: 'solar:card-linear' },
+    { name: 'UX Archetecture',   icon: 'solar:snowflake-linear' },
+    { name: 'UI Design',    icon: 'solar:global-linear' },
+    { name: 'Content Strategy', icon: 'solar:snowflake-linear' },
+    { name: 'Content Design',  icon: 'solar:database-linear' },
+    { name: 'Traditional Search',     icon: 'solar:pen-linear' },
+    { name: 'AI Search',    icon: 'solar:code-square-linear' }
+  ];
+  var grid = document.getElementById('integrations-grid');
+  grid.innerHTML = integrations.map(function (i) {
+    return '' +
+      '<div data-scroll="waitlist" class="group p-6 rounded-2xl bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] hover:border-white/10 transition-all flex flex-col items-center justify-center cursor-pointer relative overflow-hidden">' +
+        '<div class="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center mb-4 text-zinc-400 group-hover:text-white transition-colors duration-300">' +
+          '<iconify-icon icon="' + i.icon + '" style="stroke-width: 1.5" class="text-xl"></iconify-icon>' +
+        '</div>' +
+        '<span class="text-sm font-medium text-zinc-200 mb-1">' + i.name + '</span>' +
+        '<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 mt-1">' +
+          '<span class="text-xs font-mono text-zinc-400">Connect</span>' +
+          '<iconify-icon icon="solar:arrow-right-linear" style="stroke-width: 1.5" class="text-xs text-zinc-400"></iconify-icon>' +
+        '</div>' +
+      '</div>';
+  }).join('');
+
+  /* ---------- Hero 3D scene ---------- */
+  var vertexShader = [
+    'uniform float uTime;',
+    'uniform float uDistortion;',
+    'uniform float uSize;',
+    'uniform vec2 uMouse;',
+    'varying float vAlpha;',
+    'varying vec3 vPos;',
+    'varying float vNoise;',
+    'vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
+    'vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
+    'vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }',
+    'vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }',
+    'float snoise(vec3 v) {',
+    '  const vec2  C = vec2(1.0/6.0, 1.0/3.0);',
+    '  const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);',
+    '  vec3 i  = floor(v + dot(v, C.yyy));',
+    '  vec3 x0 = v - i + dot(i, C.xxx);',
+    '  vec3 g = step(x0.yzx, x0.xyz);',
+    '  vec3 l = 1.0 - g;',
+    '  vec3 i1 = min(g.xyz, l.zxy);',
+    '  vec3 i2 = max(g.xyz, l.zxy);',
+    '  vec3 x1 = x0 - i1 + 1.0 * C.xxx;',
+    '  vec3 x2 = x0 - i2 + 2.0 * C.xxx;',
+    '  vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;',
+    '  i = mod289(i);',
+    '  vec4 p = permute(permute(permute(',
+    '            i.z + vec4(0.0, i1.z, i2.z, 1.0))',
+    '          + i.y + vec4(0.0, i1.y, i2.y, 1.0))',
+    '          + i.x + vec4(0.0, i1.x, i2.x, 1.0));',
+    '  float n_ = 1.0/7.0;',
+    '  vec3  ns = n_ * D.wyz - D.xzx;',
+    '  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);',
+    '  vec4 x_ = floor(j * ns.z);',
+    '  vec4 y_ = floor(j - 7.0 * x_);',
+    '  vec4 x = x_ * ns.x + ns.yyyy;',
+    '  vec4 y = y_ * ns.x + ns.yyyy;',
+    '  vec4 h = 1.0 - abs(x) - abs(y);',
+    '  vec4 b0 = vec4(x.xy, y.xy);',
+    '  vec4 b1 = vec4(x.zw, y.zw);',
+    '  vec4 s0 = floor(b0)*2.0 + 1.0;',
+    '  vec4 s1 = floor(b1)*2.0 + 1.0;',
+    '  vec4 sh = -step(h, vec4(0.0));',
+    '  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;',
+    '  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;',
+    '  vec3 p0 = vec3(a0.xy, h.x);',
+    '  vec3 p1 = vec3(a0.zw, h.y);',
+    '  vec3 p2 = vec3(a1.xy, h.z);',
+    '  vec3 p3 = vec3(a1.zw, h.w);',
+    '  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));',
+    '  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;',
+    '  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);',
+    '  m = m * m;',
+    '  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));',
+    '}',
+    'void main() {',
+    '  vec3 pos = position;',
+    '  float noiseFreq = 0.8;',
+    '  float noiseAmp = uDistortion;',
+    '  float noise = snoise(vec3(pos.x * noiseFreq + uTime * 0.2, pos.y * noiseFreq, pos.z * noiseFreq));',
+    '  vNoise = noise;',
+    '  vec3 newPos = pos + (normalize(pos) * noise * noiseAmp);',
+    '  float dist = distance(uMouse * 10.0, newPos.xy);',
+    '  float interaction = smoothstep(5.0, 0.0, dist);',
+    '  newPos += normalize(pos) * interaction * 0.8;',
+    '  vec4 mvPosition = modelViewMatrix * vec4(newPos, 1.0);',
+    '  gl_Position = projectionMatrix * mvPosition;',
+    '  gl_PointSize = uSize * (20.0 / -mvPosition.z) * (1.0 + noise * 0.2);',
+    '  vAlpha = 1.0;',
+    '  vPos = newPos;',
+    '}'
+  ].join('\n');
+
+  var fragmentShader = [
+    'uniform vec3 uColor;',
+    'uniform float uOpacity;',
+    'varying float vNoise;',
+    'varying vec3 vPos;',
+    'void main() {',
+    '  vec2 center = gl_PointCoord - vec2(0.5);',
+    '  float dist = length(center);',
+    '  if (dist > 0.5) discard;',
+    '  float alpha = smoothstep(0.5, 0.1, dist) * uOpacity;',
+    '  vec3 darkColor = uColor * 0.3;',
+    '  vec3 lightColor = uColor * 2.0;',
+    '  vec3 finalColor = mix(darkColor, lightColor, vNoise * 0.6 + 0.4);',
+    '  gl_FragColor = vec4(finalColor, alpha);',
+    '}'
+  ].join('\n');
+
+  // Control state (mirrors the React state in the original app)
+  var state = { distortion: 0.6, detail: 0.9, speed: 0.1, opacity: 0.8, color: '#d4d4d8' };
+
+  // three r128 has no colour management; convert so the shader colour matches modern three.js output
+  function makeColor(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+
+  var container = document.getElementById('three-mount');
+  var uniforms = null;
+  var time = 0;
+
+  function initScene() {
+    if (typeof THREE === 'undefined') { return; }
+
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050505, 0.035);
+
+    var camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0, 0, 18);
+
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    var systemsGroup = new THREE.Group();
+    scene.add(systemsGroup);
+
+    var geometry = new THREE.IcosahedronGeometry(4.0, 35);
+
+    uniforms = {
+      uTime: { value: 0 },
+      uDistortion: { value: state.distortion },
+      uSize: { value: state.detail * 2.0 },
+      uColor: { value: makeColor(state.color) },
+      uOpacity: { value: state.opacity },
+      uMouse: { value: new THREE.Vector2(0, 0) }
+    };
+
+    var material = new THREE.ShaderMaterial({
+      vertexShader: vertexShader,
+      fragmentShader: fragmentShader,
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    systemsGroup.add(new THREE.Points(geometry, material));
+
+    var lineGroup = new THREE.Group();
+    systemsGroup.add(lineGroup);
+
+    function createTechOrbit(radius, rotation) {
+      var curve = new THREE.EllipseCurve(0, 0, radius, radius, 0, 2 * Math.PI, false, 0);
+      var points = curve.getPoints(128);
+      var geo = new THREE.BufferGeometry().setFromPoints(points);
+      var mat = new THREE.LineBasicMaterial({ color: 0x27272a, transparent: true, opacity: 0.5 });
+      var orbit = new THREE.Line(geo, mat);
+      orbit.rotation.x = rotation.x;
+      orbit.rotation.y = rotation.y;
+      lineGroup.add(orbit);
+      return orbit;
+    }
+
+    var orbits = [
+      createTechOrbit(5.5, { x: Math.PI / 2,   y: 0 }),
+      createTechOrbit(5.2, { x: Math.PI / 3,   y: Math.PI / 6 }),
+      createTechOrbit(6.0, { x: Math.PI / 1.8, y: Math.PI / 4 })
+    ];
+
+    var mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', function (e) {
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    function adjustLayout() {
+      if (window.innerWidth < 1024) {
+        systemsGroup.position.set(0, 1.5, -5);
+        systemsGroup.scale.set(0.8, 0.8, 0.8);
+      } else {
+        systemsGroup.position.set(4.5, 0, 0);
+        systemsGroup.scale.set(1, 1, 1);
+      }
+    }
+
+    window.addEventListener('resize', function () {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      adjustLayout();
+    });
+    adjustLayout();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.01 + (state.speed * 0.05);
+
+      systemsGroup.rotation.y = time * 0.08;
+      systemsGroup.rotation.z = Math.sin(time * 0.1) * 0.05;
+
+      lineGroup.rotation.x = Math.sin(time * 0.05) * 0.2;
+      orbits.forEach(function (orbit, i) { orbit.rotation.z += 0.003 * (i + 1); });
+
+      camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
+      camera.position.y += (mouseY * 0.5 - camera.position.y) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      uniforms.uTime.value = time;
+      uniforms.uMouse.value.x += (mouseX - uniforms.uMouse.value.x) * 0.05;
+      uniforms.uMouse.value.y += (mouseY - uniforms.uMouse.value.y) * 0.05;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  /* ---------- Calibration panel controls ---------- */
+  function applyState() {
+    if (!uniforms) { return; }
+    uniforms.uDistortion.value = state.distortion;
+    uniforms.uSize.value = state.detail * 2.0;
+    uniforms.uOpacity.value = state.opacity;
+    uniforms.uColor.value.copy(makeColor(state.color));
+  }
+
+  function bindSlider(id, key, valueElId) {
+    var input = document.getElementById(id);
+    var label = valueElId ? document.getElementById(valueElId) : null;
+    input.addEventListener('input', function () {
+      var v = parseFloat(input.value);
+      state[key] = v;
+      if (label) { label.textContent = v; }
+      applyState();
+    });
+  }
+  bindSlider('distortion', 'distortion', 'distortion-val');
+  bindSlider('detail', 'detail', 'detail-val');
+  bindSlider('speed', 'speed', null);
+  bindSlider('opacity', 'opacity', null);
+
+  document.querySelectorAll('[data-color]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.color = btn.getAttribute('data-color');
+      applyState();
+    });
+  });
+
+  initScene();
+})();
+</script>
+</body>
+</html>

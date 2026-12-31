@@ -50,7 +50,7 @@ export default {
         htmlContent: `<h2>${esc(brand)} Contact</h2><table cellpadding="6" style="border-collapse:collapse">` +
           [['Name', name], ['Email', email], ['Message', message], ['IP', request.headers.get('CF-Connecting-IP') || '']]
             .map(([k, v]) => `<tr><td style="border:1px solid #ddd"><b>${k}</b></td><td style="border:1px solid #ddd">${esc(v)}</td></tr>`).join('') +
-          `</table><p>Warm Regards,<br>DMG</p><p><a href="https://dmg.com.au">DMG.com.au</a></p>`
+          `</table><p>Warm regards,<br>DMG</p><p><a href="https://dmg.com.au">dmg.com.au</a></p>`
       });
     } catch (err) {
       console.error(err.message);
@@ -63,7 +63,7 @@ export default {
         to: [{ email }],
         replyTo: { email: env.ADMIN_EMAIL },
         subject: 'Welcome to DMG',
-        textContent: 'Hi,\n\nThanks for contacting DMG. We have received your message and will reply soon.\n\nDMG | Design with Purpose'
+        textContent: 'Hi '+${name}+',\n\nThanks for contacting DMG. We have received your message and will reply soon.\n\n Warm regards,\n DMG \<a href="https://dmg.com.au"\>dmg.com.au\</a\>'
       });
     } catch (err) {
       console.error(err.message); // the enquiry already reached you

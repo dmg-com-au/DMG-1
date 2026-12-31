@@ -63,8 +63,7 @@ export default {
         to: [{ email }],
         replyTo: { email: env.ADMIN_EMAIL },
         subject: 'Welcome to DMG',
-        textContent: 'Hi '+${name}+',\n\nThanks for contacting DMG. We have received your message and will reply soon.\n\n Warm regards,\n DMG \<a href="https://dmg.com.au"\>dmg.com.au\</a\>'
-      });
+        textContent: 'Hi '+${name}+',\n\nThanks for contacting DMG. We have received your message and will reply soon.\n\n <p>Warm regards,<br>DMG</p><p><a href="https://dmg.com.au">dmg.com.au</a></p>'});
     } catch (err) {
       console.error(err.message); // the enquiry already reached you
     }
